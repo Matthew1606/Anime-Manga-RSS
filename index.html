@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>AniPulse AMOLED Dashboard</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --panel: rgba(5, 8, 14, 0.8);
+        --panel-strong: rgba(9, 14, 24, 0.94);
+        --line: rgba(153, 246, 228, 0.16);
+        --text: #f8fbff;
+        --muted: #91a4b7;
+        --cyan: #35f7ff;
+        --pink: #ff3aae;
+        --amber: #ffd166;
+        --shadow: 0 24px 90px rgba(0, 0, 0, 0.72);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+        background: #000;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 86% 14%, rgba(255, 58, 174, 0.2), transparent 30%),
+          radial-gradient(circle at 18% 8%, rgba(53, 247, 255, 0.18), transparent 32%),
+          linear-gradient(115deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.55) 52%, rgba(0, 0, 0, 0.96)),
+          repeating-linear-gradient(90deg, rgba(53, 247, 255, 0.08) 0 1px, transparent 1px 88px),
+          #000;
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        content: "";
+        background:
+          linear-gradient(180deg, transparent 0 55%, rgba(53, 247, 255, 0.08) 56%, transparent 57%),
+          linear-gradient(130deg, transparent 0 48%, rgba(255, 58, 174, 0.1) 49%, transparent 51%),
+          radial-gradient(ellipse at center bottom, rgba(53, 247, 255, 0.12), transparent 45%);
+        opacity: 0.88;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: minmax(236px, 284px) 1fr;
+        gap: 24px;
+        min-height: 100vh;
+        padding: 24px;
+      }
+
+      .rail,
+      .dashboard {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(26px);
+      }
+
+      .rail {
+        position: sticky;
+        top: 24px;
+        display: flex;
+        flex-direction: column;
+        align-self: start;
+        gap: 24px;
+        min-height: calc(100vh - 48px);
+        padding: 20px;
+        border-radius: 8px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 48px;
+        aspect-ratio: 1;
+        place-items: center;
+        border: 1px solid rgba(53, 247, 255, 0.46);
+        border-radius: 8px;
+        color: var(--cyan);
+        background: radial-gradient(circle at 30% 20%, rgba(53, 247, 255, 0.32), rgba(0, 0, 0, 0.92));
+        font-weight: 900;
+      }
+
+      .brand strong,
+      .brand small {
+        display: block;
+      }
+
+      .brand small,
+      .stat-stack small,
+      .sources label,
+      .toolbar span,
+      .eyebrow,
+      .lede,
+      .feed-card p,
+      .card-meta,
+      .status-panel {
+        color: var(--muted);
+      }
+
+      .brand small {
+        margin-top: 2px;
+        font-size: 0.78rem;
+      }
+
+      .stat-stack {
+        display: grid;
+        gap: 10px;
+      }
+
+      .stat-stack article {
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.035);
+      }
+
+      .stat-stack span {
+        display: block;
+        overflow-wrap: anywhere;
+        color: var(--text);
+        font-size: clamp(1.35rem, 3vw, 2rem);
+        font-weight: 800;
+        line-height: 1.05;
+      }
+
+      .sources {
+        display: grid;
+        gap: 12px;
+        margin-top: auto;
+      }
+
+      .sources h2 {
+        margin: 0 0 4px;
+        color: #dceeff;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+
+      .sources label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.32);
+        font-size: 0.9rem;
+      }
+
+      .sources input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--cyan);
+      }
+
+      .dashboard {
+        min-width: 0;
+        padding: 28px;
+        border-radius: 8px;
+      }
+
+      .hero {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 156px;
+        padding-bottom: 18px;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 720px;
+        margin: 0;
+        font-size: clamp(2.2rem, 7vw, 5.8rem);
+        line-height: 0.94;
+      }
+
+      .lede {
+        max-width: 700px;
+        margin: 16px 0 0;
+        font-size: clamp(1rem, 2vw, 1.16rem);
+        line-height: 1.55;
+      }
+
+      .refresh-button,
+      .tab {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.055);
+        cursor: pointer;
+        transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+      }
+
+      .refresh-button:hover,
+      .tab:hover {
+        border-color: rgba(53, 247, 255, 0.42);
+        background: rgba(53, 247, 255, 0.1);
+      }
+
+      .refresh-button:active,
+      .tab:active {
+        transform: translateY(1px);
+      }
+
+      .refresh-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .refresh-button span {
+        color: var(--cyan);
+        font-size: 1.15rem;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.44);
+      }
+
+      .tab {
+        min-height: 46px;
+        padding: 0 12px;
+        border-radius: 6px;
+        font-weight: 800;
+      }
+
+      .tab.active {
+        border-color: rgba(255, 58, 174, 0.46);
+        background:
+          linear-gradient(135deg, rgba(255, 58, 174, 0.26), rgba(53, 247, 255, 0.18)),
+          rgba(255, 255, 255, 0.08);
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) minmax(170px, 220px);
+        gap: 12px;
+        margin: 18px 0;
+      }
+
+      .toolbar label {
+        display: grid;
+        gap: 8px;
+      }
+
+      .toolbar span {
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 46px;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-radius: 8px;
+        color: var(--text);
+        background: rgba(0, 0, 0, 0.66);
+        outline: none;
+      }
+
+      input {
+        padding: 0 14px;
+      }
+
+      select {
+        padding: 0 12px;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: rgba(53, 247, 255, 0.62);
+        box-shadow: 0 0 0 3px rgba(53, 247, 255, 0.12);
+      }
+
+      .status-panel {
+        min-height: 24px;
+        margin-bottom: 16px;
+        font-size: 0.92rem;
+      }
+
+      .feed-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 14px;
+      }
+
+      .feed-card {
+        display: grid;
+        grid-template-rows: auto auto 1fr auto;
+        min-height: 274px;
+        padding: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 8px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.066), rgba(255, 255, 255, 0.026)),
+          var(--panel-strong);
+        overflow: hidden;
+      }
+
+      .feed-card:hover {
+        border-color: rgba(255, 54, 171, 0.3);
+        box-shadow: 0 18px 50px rgba(255, 58, 174, 0.08);
+      }
+
+      .card-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 28px;
+        margin-bottom: 14px;
+        font-size: 0.76rem;
+      }
+
+      .source-pill {
+        max-width: 70%;
+        overflow: hidden;
+        padding: 6px 9px;
+        border: 1px solid rgba(53, 247, 255, 0.24);
+        border-radius: 999px;
+        color: var(--cyan);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        background: rgba(53, 247, 255, 0.075);
+        font-weight: 800;
+      }
+
+      .feed-card h2 {
+        display: -webkit-box;
+        min-height: 3.9em;
+        margin: 0;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        color: #fff;
+        font-size: 1.1rem;
+        line-height: 1.3;
+      }
+
+      .feed-card p {
+        display: -webkit-box;
+        margin: 12px 0 18px;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        font-size: 0.92rem;
+        line-height: 1.56;
+      }
+
+      .feed-card a {
+        justify-self: start;
+        padding: 9px 11px;
+        border: 1px solid rgba(255, 209, 102, 0.28);
+        border-radius: 8px;
+        color: var(--amber);
+        text-decoration: none;
+        font-weight: 800;
+      }
+
+      .feed-card a:hover {
+        background: rgba(255, 209, 102, 0.09);
+      }
+
+      .empty {
+        grid-column: 1 / -1;
+        padding: 28px;
+        border: 1px dashed rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        color: var(--muted);
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      @media (max-width: 920px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+          padding: 14px;
+        }
+
+        .rail {
+          position: static;
+          min-height: 0;
+        }
+
+        .stat-stack {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 660px) {
+        .dashboard {
+          padding: 18px;
+        }
+
+        .hero,
+        .toolbar {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          display: grid;
+        }
+
+        .refresh-button {
+          justify-content: center;
+          width: 100%;
+        }
+
+        .tabs,
+        .stat-stack {
+          grid-template-columns: 1fr;
+        }
+
+        .feed-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="Dashboard summary">
+        <a class="brand" href="./" aria-label="AniPulse home">
+          <span class="brand-mark" aria-hidden="true">AP</span>
+          <span>
+            <strong>AniPulse</strong>
+            <small>AMOLED feed deck</small>
+          </span>
+        </a>
+
+        <section class="stat-stack" aria-label="Feed statistics">
+          <article>
+            <span id="totalCount">0</span>
+            <small>stories loaded</small>
+          </article>
+          <article>
+            <span id="sourceCount">3</span>
+            <small>live sources</small>
+          </article>
+          <article>
+            <span id="syncState">Ready</span>
+            <small>sync status</small>
+          </article>
+        </section>
+
+        <section class="sources" aria-label="RSS sources">
+          <h2>Sources</h2>
+          <label><input type="checkbox" value="ann" checked /> Anime News Network</label>
+          <label><input type="checkbox" value="crunchyroll" checked /> Crunchyroll News</label>
+          <label><input type="checkbox" value="reddit" checked /> Reddit r/anime</label>
+        </section>
+      </aside>
+
+      <main class="dashboard">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">Live anime pulse</p>
+            <h1>Dark AMOLED anime dashboard</h1>
+            <p class="lede">
+              News, premiere signals, and manga release chatter from ANN, Crunchyroll, and r/anime.
+            </p>
+          </div>
+          <button id="refreshBtn" class="refresh-button" type="button" aria-label="Refresh RSS feeds">
+            <span aria-hidden="true">↻</span>
+            Refresh
+          </button>
+        </header>
+
+        <nav class="tabs" aria-label="Dashboard tabs">
+          <button class="tab active" type="button" data-tab="news">News</button>
+          <button class="tab" type="button" data-tab="upcoming">Upcoming Anime</button>
+          <button class="tab" type="button" data-tab="manga">Manga Releases</button>
+        </nav>
+
+        <section class="toolbar" aria-label="Feed filters">
+          <label>
+            <span>Search</span>
+            <input id="searchInput" type="search" placeholder="title, studio, series..." autocomplete="off" />
+          </label>
+          <label>
+            <span>Sort</span>
+            <select id="sortSelect">
+              <option value="newest">Newest first</option>
+              <option value="source">Source</option>
+              <option value="title">Title</option>
+            </select>
+          </label>
+        </section>
+
+        <section id="statusPanel" class="status-panel" aria-live="polite"></section>
+        <section id="feedGrid" class="feed-grid" aria-label="RSS feed items"></section>
+      </main>
+    </div>
+
+    <template id="feedCardTemplate">
+      <article class="feed-card">
+        <div class="card-meta">
+          <span class="source-pill"></span>
+          <time></time>
+        </div>
+        <h2></h2>
+        <p></p>
+        <a target="_blank" rel="noreferrer">Read story</a>
+      </article>
+    </template>
+
+    <script>
+      const FEEDS = [
+        {
+          id: "ann",
+          name: "Anime News Network",
+          url: "https://www.animenewsnetwork.com/all/rss.xml?ann-edition=us",
+        },
+        {
+          id: "crunchyroll",
+          name: "Crunchyroll News",
+          url: "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss",
+        },
+        {
+          id: "reddit",
+          name: "Reddit r/anime",
+          url: "https://www.reddit.com/r/anime/.rss",
+        },
+      ];
+
+      const TAB_FILTERS = {
+        news: [],
+        upcoming: [
+          "air",
+          "airs",
+          "anime",
+          "announced",
+          "coming",
+          "debut",
+          "premiere",
+          "premieres",
+          "season",
+          "stream",
+          "streaming",
+          "teaser",
+          "trailer",
+          "visual",
+        ],
+        manga: [
+          "chapter",
+          "comic",
+          "light novel",
+          "manga",
+          "manhwa",
+          "novel",
+          "release",
+          "serialization",
+          "volume",
+        ],
+      };
+
+      const FALLBACK_ITEMS = [
+        {
+          sourceId: "ann",
+          sourceName: "Anime News Network",
+          title: "RSS preview unavailable",
+          description:
+            "The dashboard loaded, but every public RSS fetch path was blocked. Press Refresh or try again later.",
+          link: "https://www.animenewsnetwork.com/",
+          date: new Date().toISOString(),
+        },
+        {
+          sourceId: "crunchyroll",
+          sourceName: "Crunchyroll News",
+          title: "Crunchyroll News feed configured",
+          description: "The app is set up to pull Crunchyroll's public news RSS through hosted fetch fallbacks.",
+          link: "https://www.crunchyroll.com/news",
+          date: new Date().toISOString(),
+        },
+        {
+          sourceId: "reddit",
+          sourceName: "Reddit r/anime",
+          title: "Reddit r/anime feed configured",
+          description: "Reddit RSS is included and will load when one of the public fetch paths is available.",
+          link: "https://www.reddit.com/r/anime/",
+          date: new Date().toISOString(),
+        },
+      ];
+
+      const state = {
+        activeTab: "news",
+        allItems: [],
+        enabledSources: new Set(FEEDS.map((feed) => feed.id)),
+        loading: false,
+        lastSyncMessage: "Ready",
+      };
+
+      const feedGrid = document.querySelector("#feedGrid");
+      const template = document.querySelector("#feedCardTemplate");
+      const statusPanel = document.querySelector("#statusPanel");
+      const refreshBtn = document.querySelector("#refreshBtn");
+      const searchInput = document.querySelector("#searchInput");
+      const sortSelect = document.querySelector("#sortSelect");
+      const totalCount = document.querySelector("#totalCount");
+      const syncState = document.querySelector("#syncState");
+
+      document.querySelectorAll(".tab").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.activeTab = button.dataset.tab;
+          document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
+          button.classList.add("active");
+          render();
+        });
+      });
+
+      document.querySelectorAll(".sources input").forEach((input) => {
+        input.addEventListener("change", () => {
+          if (input.checked) {
+            state.enabledSources.add(input.value);
+          } else {
+            state.enabledSources.delete(input.value);
+          }
+          render();
+        });
+      });
+
+      refreshBtn.addEventListener("click", () => loadFeeds({ force: true }));
+      searchInput.addEventListener("input", render);
+      sortSelect.addEventListener("change", render);
+
+      loadFeeds();
+
+      async function loadFeeds({ force = false } = {}) {
+        if (state.loading && !force) return;
+
+        state.loading = true;
+        setStatus("Syncing feeds...");
+        refreshBtn.disabled = true;
+
+        const results = await Promise.allSettled(FEEDS.map(loadFeed));
+        const loaded = results
+          .filter((result) => result.status === "fulfilled")
+          .flatMap((result) => result.value);
+        const failures = results.filter((result) => result.status === "rejected").length;
+
+        state.allItems = loaded.length ? dedupeItems(loaded) : FALLBACK_ITEMS;
+        state.loading = false;
+        refreshBtn.disabled = false;
+
+        const loadedSources = new Set(state.allItems.map((item) => item.sourceId)).size;
+        const fallbackNote = loaded.length
+          ? ""
+          : " Showing setup cards because every live RSS request was blocked.";
+        const failureNote = failures ? ` ${failures} source${failures === 1 ? "" : "s"} could not sync.` : "";
+        setStatus(
+          `Loaded ${state.allItems.length} items from ${loadedSources} source${loadedSources === 1 ? "" : "s"}.${failureNote}${fallbackNote}`,
+        );
+        render();
+      }
+
+      async function loadFeed(feed) {
+        const parserErrors = [];
+
+        for (const attempt of xmlAttempts(feed.url)) {
+          try {
+            return parseXmlFeed(await fetchText(attempt), feed);
+          } catch (error) {
+            parserErrors.push(error);
+          }
+        }
+
+        for (const attempt of jsonAttempts(feed.url)) {
+          try {
+            return parseJsonFeed(await fetchJson(attempt), feed);
+          } catch (error) {
+            parserErrors.push(error);
+          }
+        }
+
+        throw parserErrors.at(-1) || new Error(`Could not load ${feed.name}`);
+      }
+
+      function xmlAttempts(url) {
+        return [
+          url,
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+          `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+        ];
+      }
+
+      function jsonAttempts(url) {
+        return [
+          `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`,
+          `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+        ];
+      }
+
+      async function fetchText(url) {
+        const response = await fetchWithTimeout(url);
+        const text = await response.text();
+        if (text.includes("<rss") || text.includes("<feed") || text.includes("<rdf")) {
+          return text;
+        }
+        throw new Error("Response was not RSS/Atom XML");
+      }
+
+      async function fetchJson(url) {
+        const response = await fetchWithTimeout(url);
+        return response.json();
+      }
+
+      async function fetchWithTimeout(url) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+
+        try {
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response;
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      function parseXmlFeed(xml, feed) {
+        const doc = new DOMParser().parseFromString(xml, "text/xml");
+        const parseError = doc.querySelector("parsererror");
+
+        if (parseError) {
+          throw new Error(`Could not parse ${feed.name}`);
+        }
+
+        const rssItems = [...doc.querySelectorAll("item")].map((item) =>
+          normalizeItem({
+            sourceId: feed.id,
+            sourceName: feed.name,
+            title: textOf(item, "title"),
+            description: stripHtml(textOf(item, "description") || textOf(item, "content\\:encoded")),
+            link: textOf(item, "link"),
+            date: textOf(item, "pubDate") || textOf(item, "dc\\:date") || new Date().toISOString(),
+          }),
+        );
+
+        const atomItems = [...doc.querySelectorAll("entry")].map((entry) =>
+          normalizeItem({
+            sourceId: feed.id,
+            sourceName: feed.name,
+            title: textOf(entry, "title"),
+            description: stripHtml(textOf(entry, "summary") || textOf(entry, "content")),
+            link: entry.querySelector("link")?.getAttribute("href") || textOf(entry, "link"),
+            date: textOf(entry, "updated") || textOf(entry, "published") || new Date().toISOString(),
+          }),
+        );
+
+        const items = [...rssItems, ...atomItems].filter((item) => item.title && item.link).slice(0, 40);
+        if (!items.length) {
+          throw new Error(`${feed.name} returned no items`);
+        }
+        return items;
+      }
+
+      function parseJsonFeed(data, feed) {
+        if (typeof data?.contents === "string") {
+          return parseXmlFeed(data.contents, feed);
+        }
+
+        if (!Array.isArray(data?.items)) {
+          throw new Error(`${feed.name} JSON response had no items`);
+        }
+
+        return data.items
+          .map((item) =>
+            normalizeItem({
+              sourceId: feed.id,
+              sourceName: feed.name,
+              title: item.title,
+              description: stripHtml(item.description || item.content || ""),
+              link: item.link || item.guid,
+              date: item.pubDate || item.published || new Date().toISOString(),
+            }),
+          )
+          .filter((item) => item.title && item.link)
+          .slice(0, 40);
+      }
+
+      function render() {
+        const items = filteredItems();
+        totalCount.textContent = String(state.allItems.length);
+        syncState.textContent = syncLabel();
+        feedGrid.textContent = "";
+
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "No matching feed items yet. Try another tab, search term, or source filter.";
+          feedGrid.append(empty);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        items.forEach((item) => {
+          const card = template.content.firstElementChild.cloneNode(true);
+          card.querySelector(".source-pill").textContent = item.sourceName;
+          card.querySelector("time").dateTime = new Date(item.dateMs).toISOString();
+          card.querySelector("time").textContent = formatDate(item.dateMs);
+          card.querySelector("h2").textContent = item.title;
+          card.querySelector("p").textContent = item.description || "Open the source story for the full update.";
+          card.querySelector("a").href = item.link;
+          fragment.append(card);
+        });
+        feedGrid.append(fragment);
+      }
+
+      function filteredItems() {
+        const query = searchInput.value.trim().toLowerCase();
+        const keywords = TAB_FILTERS[state.activeTab];
+        const selected = state.allItems
+          .filter((item) => state.enabledSources.has(item.sourceId))
+          .filter((item) => {
+            const haystack = `${item.title} ${item.description}`.toLowerCase();
+            const matchesTab = !keywords.length || keywords.some((word) => haystack.includes(word));
+            const matchesQuery = !query || haystack.includes(query);
+            return matchesTab && matchesQuery;
+          });
+
+        return selected.sort((a, b) => {
+          if (sortSelect.value === "source") {
+            return `${a.sourceName}${a.title}`.localeCompare(`${b.sourceName}${b.title}`);
+          }
+          if (sortSelect.value === "title") {
+            return a.title.localeCompare(b.title);
+          }
+          return b.dateMs - a.dateMs;
+        });
+      }
+
+      function normalizeItem(item) {
+        const dateMs = Number.isNaN(Date.parse(item.date)) ? Date.now() : Date.parse(item.date);
+        return { ...item, dateMs };
+      }
+
+      function dedupeItems(items) {
+        const seen = new Set();
+        return items.filter((item) => {
+          const key = `${item.sourceId}:${item.link || item.title}`.toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
+
+      function textOf(node, selector) {
+        return node.querySelector(selector)?.textContent?.trim() || "";
+      }
+
+      function stripHtml(html) {
+        const div = document.createElement("div");
+        div.innerHTML = html;
+        return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+      }
+
+      function formatDate(dateMs) {
+        return new Intl.DateTimeFormat(undefined, {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        }).format(new Date(dateMs));
+      }
+
+      function setStatus(message) {
+        state.lastSyncMessage = message;
+        statusPanel.textContent = message;
+        syncState.textContent = syncLabel();
+      }
+
+      function syncLabel() {
+        if (state.loading) return "Syncing";
+        if (state.lastSyncMessage.startsWith("Loaded") && !state.lastSyncMessage.includes("could not")) return "Synced";
+        if (state.lastSyncMessage.includes("could not") || state.lastSyncMessage.includes("blocked")) return "Limited";
+        return "Ready";
+      }
+    </script>
+  </body>
+</html>
